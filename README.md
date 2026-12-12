@@ -1,6 +1,6 @@
 # TLC Photo Inbox
 
-*Written for [Chemistry Lab Notebook for Obsidian](https://github.com/Paivel/chemistry-lab-notebook-for-obsidian), a vault for organic-chemistry lab notebooks.*
+*Written for [Chemistry Lab Notebook for Obsidian](https://github.com/Paivel/chemistry-lab-notebook-for-obsidian), a vault for organic-chemistry lab notebooks. To start a notebook, download the whole vault: besides this plugin it brings the templates, the other plugins and their settings. The plugin then updates from the Community Plugins directory. Install it on its own only if you do not need the rest of the notebook.*
 
 *Formerly "Telegram TLC Image". Uses the Telegram Bot API with your own bot; not affiliated with or endorsed by Telegram.*
 
