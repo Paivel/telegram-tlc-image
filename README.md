@@ -2,7 +2,7 @@
 
 *Written for [Chemistry Lab Notebook for Obsidian](https://github.com/Paivel/chemistry-lab-notebook-for-obsidian), a vault for organic-chemistry lab notebooks. To start a notebook, download the whole vault: besides this plugin it brings the templates, the other plugins and their settings. The plugin then updates from the Community Plugins directory. Install it on its own only if you do not need the rest of the notebook.*
 
-*Formerly "Telegram TLC Image". Uses the Telegram Bot API with your own bot; not affiliated with or endorsed by Telegram.*
+*Uses the Telegram Bot API with your own bot; not affiliated with or endorsed by Telegram.*
 
 Puts photos of TLC plates from your phone into the TLC table of the matching reaction note (`Journal/`) through a Telegram bot of your own, and turns other messages sent to the bot into notes. No other Telegram plugin is needed.
 
