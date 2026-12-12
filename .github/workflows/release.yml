@@ -1,0 +1,62 @@
+# A pushed tag x.y.z (the version in manifest.json), or a release published on the repository page with a new tag
+# x.y.z, builds main.js and attaches the files Obsidian installs the plugin from: main.js, manifest.json and
+# styles.css. The release notes are the CHANGELOG.md entry.
+name: Release
+on:
+  push:
+    tags: ['*.*.*']
+  release:
+    types: [published]
+# a release made on the repository page with a new tag starts both triggers: the runs go one after the other
+concurrency:
+  group: release-${{ github.ref_name }}
+  cancel-in-progress: false
+permissions:
+  contents: write
+  # build provenance (artifact attestations): a short-lived signing certificate and the attestation record
+  id-token: write
+  attestations: write
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - name: The tag must be the version in manifest.json
+        run: |
+          v=$(node -p "require('./manifest.json').version")
+          [ "$v" = "$GITHUB_REF_NAME" ] || { echo "tag $GITHUB_REF_NAME, but manifest.json says $v"; exit 1; }
+          node -e "const v=require('./versions.json'); if (!v['$GITHUB_REF_NAME']) { console.error('versions.json has no $GITHUB_REF_NAME'); process.exit(1); }"
+      - name: Build
+        run: node build.mjs
+      - name: Tests (those that need no browser)
+        run: |
+          if [ -d tests ]; then for t in tests/*.test.js; do case "$t" in *bridge.test.js) continue;; esac; node "$t"; done; fi
+      - name: Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          files="main.js manifest.json"; [ -f styles.css ] && files="$files styles.css"
+          notes=$(awk -v v="## $GITHUB_REF_NAME " 'index($0, v) == 1 {f=1; next} /^## / && f {exit} f' CHANGELOG.md)
+          # the first release of this repository: say what the plugin is before the changes of this version
+          others=$(gh api "repos/$GITHUB_REPOSITORY/releases" --jq "[.[] | select(.tag_name != \"$GITHUB_REF_NAME\")] | length")
+          if [ "$others" = "0" ]; then
+            name=$(node -p "require('./manifest.json').name")
+            desc=$(node -p "require('./manifest.json').description")
+            notes=$(printf 'First release of %s in its own repository, for the Obsidian community directory.\n\n> %s\n\nWritten for [Chemistry Lab Notebook for Obsidian](https://github.com/Paivel/chemistry-lab-notebook-for-obsidian).\n\nChanges in %s:\n%s\n\nEarlier versions: [CHANGELOG.md](CHANGELOG.md).' "$name" "$desc" "$GITHUB_REF_NAME" "$notes")
+          fi
+          if gh release view "$GITHUB_REF_NAME" > /dev/null 2>&1; then
+            # made on the repository page (or by the other trigger): attach the files and set the notes
+            gh release upload "$GITHUB_REF_NAME" $files --clobber
+            gh release edit "$GITHUB_REF_NAME" --title "$GITHUB_REF_NAME" --notes "${notes:-Release $GITHUB_REF_NAME}"
+          else
+            gh release create "$GITHUB_REF_NAME" $files --title "$GITHUB_REF_NAME" --notes "${notes:-Release $GITHUB_REF_NAME}"
+          fi
+      # lets anyone check that the release files were built here from this commit (gh attestation verify main.js -R <repo>)
+      - name: Attest the release files
+        uses: actions/attest-build-provenance@v3
+        continue-on-error: true
+        with:
+          subject-path: ${{ hashFiles('styles.css') != '' && 'main.js, manifest.json, styles.css' || 'main.js, manifest.json' }}

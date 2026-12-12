@@ -1,0 +1,9 @@
+{
+  "id": "telegram-tlc-image",
+  "name": "TLC Photo Inbox",
+  "version": "1.3.2",
+  "minAppVersion": "1.5.0",
+  "description": "Adds TLC photos from your own Telegram bot to the TLC table of the matching Journal note: the bot lists the latest reactions to choose from; other messages become notes.",
+  "author": "Pavel Sakharov",
+  "isDesktopOnly": true
+}
