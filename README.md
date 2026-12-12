@@ -11,6 +11,8 @@ Puts photos of TLC plates from your phone into the TLC table of the matching rea
 
 Every message of the bot ends with a **🔄 Update list** button (the list is always made fresh: the 10 latest notes at that moment). A photo without a usable reaction (no choice yet, a number without a default project, an unknown code) is kept: the bot asks which reaction it is for, and a reply with the code (`A_122` or `122`) or a press on a list button files all waiting photos. Each photo is saved as `Files/telegram/A_122x<n>.jpg` (the code the note name starts with) and deleted from the chat; the plugin asks whether to add it (setting *Ask before inserting*), puts it into the note's TLC table and moves it to `Files/`. A photo you skip stays in `Files/telegram/`; the command **Add photos from the Telegram inbox** asks again. Photos sent while Obsidian is closed are handled when it opens (Telegram keeps them for 24 hours). Exclude `Files/telegram` in Clear Unused Images Plus, or waiting photos would be removed as unused.
 
+![From the phone to the note: (1) choose the reaction in the bot's list of latest notes, (2) send the photo of the TLC plate with a caption such as the eluent, (3) Obsidian asks whether to add it, (4) the photo is in the note's TLC table with the caption under it](docs/flow.png)
+
 ## Requirements
 
 Desktop only: the Telegram bot and the file handling use Node.js (https, fs), which Obsidian mobile does not provide.
